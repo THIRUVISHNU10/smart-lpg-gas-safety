@@ -418,14 +418,8 @@
     logEvent("ESP32 serial connection closed.", "warn");
   }
 
-  function startSimulation() {
-    if (port) {
-      logEvent("Disconnect ESP32 before starting Simulation Mode, or disconnecting now...", "warn");
-      disconnectESP32();
-    }
-
+  async function startSimulation() {
     isSimulating = true;
-    history = [];
     setModeUI("simulation");
     simStateLabel.textContent = "RUNNING";
     simStateLabel.style.background = "rgba(245, 158, 11, 0.25)";
@@ -433,7 +427,18 @@
     startSimBtn.disabled = true;
     stopSimBtn.disabled = false;
 
-    logEvent("Simulation Mode started (software-generated demonstration readings).", "warn");
+    if (port && port.writable) {
+      const simVal = Number(simGasSlider.value);
+      await sendSerialCommand(`SIM:${simVal}`);
+      logEvent(
+        `ESP32 Simulation Mode started (SIM:${simVal}). Adjust slider to control physical LEDs and buzzer.`,
+        "warn"
+      );
+      return;
+    }
+
+    history = [];
+    logEvent("Browser Simulation Mode started (ESP32 not connected).", "warn");
 
     const emitSimulatedSample = () => {
       if (!isSimulating) return;
@@ -457,7 +462,7 @@
     simTimer = setInterval(emitSimulatedSample, SIM_INTERVAL_MS);
   }
 
-  function stopSimulation() {
+  async function stopSimulation() {
     isSimulating = false;
     if (simTimer) {
       clearInterval(simTimer);
@@ -468,6 +473,13 @@
     simStateLabel.style.color = "#f1f5f9";
     startSimBtn.disabled = false;
     stopSimBtn.disabled = true;
+
+    if (port && port.writable) {
+      await sendSerialCommand("SIM:OFF");
+      setModeUI("hardware");
+      logEvent("ESP32 returned to HARDWARE MODE (SIM:OFF).");
+      return;
+    }
 
     if (!isConnected) {
       setModeUI("hardware");
@@ -511,16 +523,26 @@
   startSimBtn.addEventListener("click", startSimulation);
   stopSimBtn.addEventListener("click", stopSimulation);
 
+  async function pushSimulatedLevel(val) {
+    simGasReadout.textContent = String(val);
+    if (isSimulating && port && port.writable) {
+      await sendSerialCommand(`SIM:${val}`);
+    }
+  }
+
+  simGasSlider.addEventListener("change", () => {
+    pushSimulatedLevel(simGasSlider.value);
+  });
   simGasSlider.addEventListener("input", () => {
     simGasReadout.textContent = simGasSlider.value;
   });
   simSafePreset.addEventListener("click", () => {
     simGasSlider.value = "1100";
-    simGasReadout.textContent = "1100";
+    pushSimulatedLevel("1100");
   });
   simAlertPreset.addEventListener("click", () => {
     simGasSlider.value = "2650";
-    simGasReadout.textContent = "2650";
+    pushSimulatedLevel("2650");
   });
 
   clearLogBtn.addEventListener("click", () => {

@@ -32,6 +32,8 @@ constexpr int MIN_THRESHOLD     = 100;
 constexpr int MAX_THRESHOLD     = 4095;
 
 int gasThreshold = DEFAULT_THRESHOLD;
+bool simulationActive = false;
+int simulatedGasValue = 1100;
 unsigned long lastReadTime = 0;
 String serialInputBuffer = "";
 
@@ -76,6 +78,30 @@ void processSerialCommand(const String &rawCommand) {
     int newThreshold = valueStr.toInt();
     if (newThreshold >= MIN_THRESHOLD && newThreshold <= MAX_THRESHOLD) {
       gasThreshold = newThreshold;
+    }
+    return;
+  }
+
+  // Support "SIM:2650" or "SIM:OFF" for safe physical LED/buzzer demonstration
+  if (cmd.startsWith("SIM:")) {
+    String arg = cmd.substring(4);
+    arg.trim();
+    if (arg.equalsIgnoreCase("OFF")) {
+      simulationActive = false;
+      return;
+    }
+    if (arg.length() == 0) {
+      return;
+    }
+    for (size_t i = 0; i < arg.length(); i++) {
+      if (!isDigit(arg.charAt(i))) {
+        return;
+      }
+    }
+    int simVal = arg.toInt();
+    if (simVal >= ADC_MIN && simVal <= ADC_MAX) {
+      simulatedGasValue = simVal;
+      simulationActive = true;
     }
   }
 }
@@ -126,7 +152,7 @@ void loop() {
   if (now - lastReadTime >= READ_INTERVAL_MS) {
     lastReadTime = now;
 
-    int gasValue = analogRead(MQ2_PIN);
+    int gasValue = simulationActive ? simulatedGasValue : analogRead(MQ2_PIN);
     if (gasValue < ADC_MIN) gasValue = ADC_MIN;
     if (gasValue > ADC_MAX) gasValue = ADC_MAX;
 
@@ -149,6 +175,8 @@ void loop() {
     Serial.print(greenState ? "true" : "false");
     Serial.print(",\"buzzer\":");
     Serial.print(buzzerState ? "true" : "false");
-    Serial.print(",\"mode\":\"HARDWARE\"}\n");
+    Serial.print(",\"mode\":\"");
+    Serial.print(simulationActive ? "SIMULATION" : "HARDWARE");
+    Serial.print("\"}\n");
   }
 }
