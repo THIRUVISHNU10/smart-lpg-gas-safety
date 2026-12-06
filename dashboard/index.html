@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart LPG Gas Leakage &amp; Kitchen Safety System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="top-header">
+      <div class="brand-block">
+        <div class="brand-badge">ESP32 + MQ-2 EDUCATIONAL PROTOTYPE</div>
+        <h1>Smart LPG Gas Leakage and Kitchen Safety System</h1>
+        <p class="subtitle">Real-Time USB Serial Telemetry &amp; Threshold Monitoring Dashboard (115200 Baud)</p>
+      </div>
+      <div class="header-badges">
+        <div class="status-pill" id="connectionBadge" data-state="disconnected">
+          <span class="dot"></span>
+          <span id="connectionText">ESP32: DISCONNECTED</span>
+        </div>
+        <div class="mode-pill" id="modeBadge" data-mode="hardware">
+          <span id="modeText">MODE: HARDWARE MODE</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Browser Compatibility / Info Notice -->
+    <div class="info-banner hidden" id="browserNotice" role="alert"></div>
+
+    <!-- Prominent Alert / Safe Banner -->
+    <section class="alert-banner safe" id="alertBanner" aria-live="polite">
+      <div class="alert-left">
+        <div class="alert-icon" id="alertIcon">OK</div>
+        <div>
+          <h2 id="alertTitle">SAFE — Normal Monitoring</h2>
+          <p id="alertMessage">
+            Current reading is below the demonstration threshold. Green LED command: ON.
+          </p>
+        </div>
+      </div>
+      <div class="alert-meta">
+        <div><span>Reading:</span> <strong id="bannerReading">--</strong></div>
+        <div><span>Threshold:</span> <strong id="bannerThreshold">2000</strong></div>
+      </div>
+    </section>
+
+    <!-- Main Grid -->
+    <main class="dashboard-grid">
+      <!-- Left Column: Live Readings & Controls -->
+      <section class="panel readings-panel">
+        <div class="panel-header">
+          <h3>Live Sensor Readings</h3>
+          <span class="source-tag" id="dataSourceTag">SOURCE: HARDWARE</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-card primary">
+            <span class="metric-label">Current Gas Reading (ADC)</span>
+            <strong class="metric-value" id="gasValueDisplay">--</strong>
+            <span class="metric-sub">12-bit ESP32 ADC (0 – 4095)</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">Alert Threshold</span>
+            <strong class="metric-value" id="thresholdDisplay">2000</strong>
+            <span class="metric-sub">Demonstration setting (uncalibrated)</span>
+          </div>
+          <div class="metric-card">
+            <span class="metric-label">System Status</span>
+            <strong class="metric-value status-text" id="statusDisplay">WAITING</strong>
+            <span class="metric-sub" id="lastUpdateDisplay">Last update: --</span>
+          </div>
+        </div>
+
+        <!-- Hardware Testing Status Notice -->
+        <div class="testing-notice">
+          <strong>MQ-2 Testing Status:</strong>
+          Power connection appears established (5V). Real gas-response test: <em>Not performed</em>.
+          Sensor calibration: <em>Not performed</em>. This is an educational prototype, not a certified safety device.
+        </div>
+
+        <!-- Controls -->
+        <div class="controls-section">
+          <h4>Dashboard &amp; Connection Controls</h4>
+          <div class="button-row">
+            <button type="button" class="btn btn-primary" id="connectBtn">Connect ESP32 (COM5)</button>
+            <button type="button" class="btn btn-secondary" id="disconnectBtn" disabled>Disconnect</button>
+          </div>
+
+          <div class="control-group">
+            <label for="thresholdInput">Threshold Adjustment (100 – 4095)</label>
+            <div class="threshold-row">
+              <input type="range" id="thresholdSlider" min="100" max="4095" step="50" value="2000" />
+              <input type="number" id="thresholdInput" min="100" max="4095" step="10" value="2000" />
+              <button type="button" class="btn btn-accent" id="applyThresholdBtn">Apply</button>
+            </div>
+          </div>
+
+          <div class="control-group sim-box">
+            <div class="sim-header">
+              <span>Simulation Mode (Safe Demo Without Gas)</span>
+              <span class="sim-state" id="simStateLabel">STOPPED</span>
+            </div>
+            <div class="button-row">
+              <button type="button" class="btn btn-sim" id="startSimBtn">Start Simulation</button>
+              <button type="button" class="btn btn-secondary" id="stopSimBtn" disabled>Stop Simulation</button>
+            </div>
+            <div class="sim-slider-row">
+              <label for="simGasSlider">Simulated Gas Level: <strong id="simGasReadout">1100</strong></label>
+              <input type="range" id="simGasSlider" min="200" max="3800" step="25" value="1100" />
+              <div class="sim-presets">
+                <button type="button" class="btn btn-small" id="simSafePreset">Demo SAFE (1100)</button>
+                <button type="button" class="btn btn-small btn-danger-outline" id="simAlertPreset">Demo GAS ALERT (2650)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Real-Time Chart & Component Status -->
+      <section class="panel chart-panel">
+        <div class="panel-header">
+          <h3>Real-Time Gas Reading Chart</h3>
+          <div class="chart-legend">
+            <span class="legend-item"><i class="swatch reading"></i> Gas Reading</span>
+            <span class="legend-item"><i class="swatch threshold"></i> Threshold</span>
+          </div>
+        </div>
+        <div class="chart-wrapper">
+          <canvas id="gasChart" width="760" height="320" aria-label="Real-time gas reading line chart"></canvas>
+        </div>
+
+        <div class="panel-header component-header">
+          <h3>Component &amp; Output Command Status</h3>
+          <span class="muted-note">Reflects firmware / simulation command states</span>
+        </div>
+        <div class="component-grid">
+          <div class="component-card" id="redLedCard">
+            <span class="comp-dot off" id="redLedDot"></span>
+            <div>
+              <span class="comp-name">Red LED (GPIO 5)</span>
+              <strong class="comp-state" id="redLedState">OFF</strong>
+            </div>
+          </div>
+          <div class="component-card" id="greenLedCard">
+            <span class="comp-dot off" id="greenLedDot"></span>
+            <div>
+              <span class="comp-name">Green LED (GPIO 19)</span>
+              <strong class="comp-state" id="greenLedState">OFF</strong>
+            </div>
+          </div>
+          <div class="component-card" id="buzzerCard">
+            <span class="comp-dot off" id="buzzerDot"></span>
+            <div>
+              <span class="comp-name">Buzzer (GPIO 22)</span>
+              <strong class="comp-state" id="buzzerState">OFF</strong>
+            </div>
+          </div>
+          <div class="component-card" id="espCard">
+            <span class="comp-dot off" id="espDot"></span>
+            <div>
+              <span class="comp-name">ESP32 Serial</span>
+              <strong class="comp-state" id="espState">DISCONNECTED</strong>
+            </div>
+          </div>
+          <div class="component-card wide">
+            <div>
+              <span class="comp-name">MQ-2 Gas Sensor (GPIO 34 via 22kΩ / 10kΩ divider)</span>
+              <strong class="comp-state">Power: Appears Established | Gas-Response Test: Not Performed</strong>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Serial Log / Diagnostics -->
+    <section class="panel log-panel">
+      <div class="panel-header">
+        <h3>Serial &amp; System Event Log</h3>
+        <button type="button" class="btn btn-small" id="clearLogBtn">Clear Log</button>
+      </div>
+      <div class="log-box" id="logBox" aria-live="off"></div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
