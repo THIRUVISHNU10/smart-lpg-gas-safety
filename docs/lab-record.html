@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Smart LPG Gas Leakage and Kitchen Safety System - Project Record</title>
+  <style>
+    @page {
+      size: A4;
+      margin: 14mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: #111827;
+      background: #fff;
+      font-size: 11.5pt;
+      line-height: 1.48;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .page {
+      width: 100%;
+      min-height: 266mm;
+      page-break-after: always;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page:last-child {
+      page-break-after: auto;
+    }
+
+    .top-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10pt;
+      color: #374151;
+      margin-bottom: 10px;
+    }
+
+    .doc-title-center {
+      text-align: center;
+      font-size: 14pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin: 8px 0 18px;
+      line-height: 1.3;
+    }
+
+    .section-heading {
+      font-size: 12pt;
+      font-weight: 700;
+      color: #0f172a;
+      margin-top: 14px;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .aim-text {
+      margin-bottom: 14px;
+      text-align: justify;
+    }
+
+    .step-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 6px;
+    }
+
+    .step-item {
+      display: flex;
+      gap: 10px;
+    }
+
+    .step-label {
+      font-weight: 700;
+      min-width: 56px;
+      color: #1e3a8a;
+    }
+
+    /* Dashboard Card Mockups (Pages 2 & 3) */
+    .dash-frame {
+      border: 1.5px solid #334155;
+      border-radius: 8px;
+      overflow: hidden;
+      margin: 14px auto;
+      width: 92%;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .dash-titlebar {
+      background: #e2e8f0;
+      padding: 6px 12px;
+      font-size: 9pt;
+      font-weight: 600;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid #cbd5e1;
+    }
+
+    .dash-body {
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 18px 20px;
+      text-align: center;
+    }
+
+    .dash-app-title {
+      font-size: 11pt;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+
+    .dash-status-box {
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 18pt;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
+    }
+
+    .dash-status-safe {
+      background: rgba(16, 185, 129, 0.22);
+      border: 1.5px solid #10b981;
+      color: #6ee7b7;
+    }
+
+    .dash-status-alert {
+      background: rgba(239, 68, 68, 0.25);
+      border: 1.5px solid #ef4444;
+      color: #fca5a5;
+    }
+
+    .dash-metrics {
+      font-size: 11pt;
+      margin-bottom: 10px;
+      line-height: 1.6;
+    }
+
+    .dash-components {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      font-size: 9.5pt;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid #475569;
+    }
+
+    .dash-footer {
+      font-size: 8.5pt;
+      color: #94a3b8;
+      margin-top: 6px;
+    }
+
+    /* Terminal / Serial Box (Pages 3, 4, 5) */
+    .terminal-box {
+      background: #0b1220;
+      color: #e2e8f0;
+      font-family: "Cascadia Code", Consolas, monospace;
+      font-size: 8.4pt;
+      padding: 12px 14px;
+      border-radius: 6px;
+      border: 1px solid #334155;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      margin-top: 8px;
+    }
+
+    .ide-split {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .ide-pane {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 10px;
+      font-family: Consolas, monospace;
+      font-size: 7.8pt;
+      line-height: 1.38;
+      white-space: pre-wrap;
+    }
+
+    .ide-header {
+      font-family: "Segoe UI", sans-serif;
+      font-size: 8.5pt;
+      font-weight: 700;
+      color: #93c5fd;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #334155;
+      padding-bottom: 4px;
+    }
+
+    /* Circuit SVG wrapper */
+    .circuit-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #f8fafc;
+      padding: 10px;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    /* Page 6 Architecture */
+    .arch-banner {
+      background: #1e293b;
+      color: #fff;
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12pt;
+      margin: 12px 0 16px;
+    }
+
+    .arch-flow {
+      display: grid;
+      grid-template-columns: 1fr 30px 1fr 30px 1fr 30px 1fr;
+      align-items: stretch;
+      gap: 4px;
+      margin: 10px 0 24px;
+    }
+
+    .arch-col {
+      border: 1.5px solid #94a3b8;
+      border-radius: 8px;
+      background: #f8fafc;
+      padding: 10px 8px;
+      font-size: 8.6pt;
+    }
+
+    .arch-col h4 {
+      font-size: 9.2pt;
+      color: #1e3a8a;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 4px;
+      margin-bottom: 6px;
+      text-align: center;
+    }
+
+    .arch-col ul {
+      padding-left: 14px;
+      line-height: 1.4;
+    }
+
+    .arch-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14pt;
+      color: #2563eb;
+    }
+
+    .result-box {
+      margin-top: auto;
+      padding: 12px 14px;
+      border-left: 4px solid #1e3a8a;
+      background: #f1f5f9;
+      border-radius: 4px;
+    }
+
+    /* Page 7 PO / PSO Table */
+    .po-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 9.5pt;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 6px;
+    }
+
+    .po-title {
+      text-align: center;
+      font-size: 13pt;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin-bottom: 10px;
+    }
+
+    .po-subtitle {
+      font-size: 10.5pt;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin: 8px 0 4px;
+    }
+
+    table.po-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 8.6pt;
+      margin-bottom: 8px;
+    }
+
+    table.po-table th {
+      background: #1e3a8a;
+      color: #fff;
+      text-align: left;
+      padding: 5px 7px;
+      border: 1px solid #1e3a8a;
+    }
+
+    table.po-table td {
+      padding: 4.5px 7px;
+      border: 1px solid #cbd5e1;
+      vertical-align: top;
+    }
+
+    table.po-table tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    .grade-col {
+      text-align: center;
+      font-weight: 700;
+      width: 48px;
+    }
+
+    .scale-note {
+      font-size: 8.5pt;
+      color: #374151;
+      margin-top: 4px;
+    }
+
+    .page-num {
+      margin-top: auto;
+      font-size: 9pt;
+      color: #6b7280;
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PAGE 1: AIM & PROCEDURE -->
+  <section class="page">
+    <div class="top-meta">
+      <div>
+        <strong>Expt No:</strong> ______<br />
+        <strong>Date:</strong> 08-12-26
+      </div>
+      <div style="text-align: right;">
+        <strong>Name:</strong> Thiruvishnu M<br />
+        <strong>Reg. No:</strong> ______________
+      </div>
+    </div>
+
+    <div class="doc-title-center">
+      Smart LPG Gas Leakage and Kitchen Safety System Using ESP32
+    </div>
+
+    <div class="section-heading">Aim:</div>
+    <p class="aim-text">
+      To design and develop a Smart LPG Gas Leakage and Kitchen Safety System using an ESP32 DevKit V1 and an MQ-2 gas sensor to monitor gas-level changes, compare readings against a configurable threshold, activate local LED and buzzer alerts, and display real-time telemetry on a GitHub Pages web dashboard using the Web Serial API.
+    </p>
+
+    <div class="section-heading">Procedure:</div>
+    <div class="step-list">
+      <div class="step-item">
+        <span class="step-label">Step 1:</span>
+        <span>Connect the MQ-2 gas sensor analog output through a 22k&Omega; / 10k&Omega; voltage divider to GPIO34, along with the Red LED (GPIO5), Green LED (GPIO19), and Buzzer (GPIO22) to the ESP32 DevKit V1.</span>
+      </div>
+      <div class="step-item">
+        <span class="step-label">Step 2:</span>
+        <span>Compile and upload the Arduino firmware (<code>smart_lpg_safety.ino</code>) to the ESP32 on COM5 to read 12-bit ADC values and evaluate the threshold logic every 500 ms.</span>
+      </div>
+      <div class="step-item">
+        <span class="step-label">Step 3:</span>
+        <span>Transmit sensor readings, threshold values, alert states, and component command states as newline-delimited JSON packets over USB serial communication at 115200 baud.</span>
+      </div>
+      <div class="step-item">
+        <span class="step-label">Step 4:</span>
+        <span>Open the static web dashboard hosted on GitHub Pages in Google Chrome or Microsoft Edge and connect to COM5 using the Web Serial API.</span>
+      </div>
+      <div class="step-item">
+        <span class="step-label">Step 5:</span>
+        <span>Display real-time readings, a live HTML5 Canvas chart, and LED/buzzer status on the dashboard, and verify SAFE and GAS ALERT transitions using the Simulation Mode slider without releasing real gas.</span>
+      </div>
+    </div>
+
+    <div class="page-num">1</div>
+  </section>
+
+  <!-- PAGE 2: DASHBOARD (SAFE & GAS ALERT) -->
+  <section class="page">
+    <div class="top-meta">
+      <div><strong>Smart LPG Gas Leakage and Kitchen Safety System</strong></div>
+      <div><strong>Reg. No:</strong> ______________</div>
+    </div>
+
+    <div class="section-heading">DASHBOARD:</div>
+
+    <div class="dash-frame">
+      <div class="dash-titlebar">
+        <span>Smart LPG Gas Leakage &amp; Kitchen Safety System — Web Serial Dashboard</span>
+        <span>HTTPS • GitHub Pages</span>
+      </div>
+      <div class="dash-body">
+        <div class="dash-app-title">SMART LPG GAS LEAKAGE &amp; KITCHEN SAFETY SYSTEM</div>
+        <div class="dash-status-box dash-status-safe">SAFE — Normal Monitoring</div>
+        <div class="dash-metrics">
+          <strong>Gas Reading (ADC):</strong> 1100 &nbsp;|&nbsp; <strong>Threshold:</strong> 2000 &nbsp;|&nbsp; <strong>Mode:</strong> SIMULATION MODE
+        </div>
+        <div class="dash-components">
+          <span class="chip">Red LED (GPIO 5): OFF</span>
+          <span class="chip">Green LED (GPIO 19): ON</span>
+          <span class="chip">Buzzer (GPIO 22): OFF</span>
+        </div>
+        <div class="dash-footer">ESP32: CONNECTED (COM5, 115200 baud) &nbsp;|&nbsp; MQ-2 Gas-Response Test: Not Performed</div>
+      </div>
+    </div>
+
+    <div class="dash-frame">
+      <div class="dash-titlebar">
+        <span>Smart LPG Gas Leakage &amp; Kitchen Safety System — Web Serial Dashboard</span>
+        <span>HTTPS • GitHub Pages</span>
+      </div>
+      <div class="dash-body">
+        <div class="dash-app-title">SMART LPG GAS LEAKAGE &amp; KITCHEN SAFETY SYSTEM</div>
+        <div class="dash-status-box dash-status-alert">GAS ALERT — Threshold Exceeded</div>
+        <div class="dash-metrics">
+          <strong>Gas Reading (ADC):</strong> 2650 &nbsp;|&nbsp; <strong>Threshold:</strong> 2000 &nbsp;|&nbsp; <strong>Mode:</strong> SIMULATION MODE
+        </div>
+        <div class="dash-components">
+          <span class="chip">Red LED (GPIO 5): ON</span>
+          <span class="chip">Green LED (GPIO 19): OFF</span>
+          <span class="chip">Buzzer (GPIO 22): ON</span>
+        </div>
+        <div class="dash-footer">ESP32: CONNECTED (COM5, 115200 baud) &nbsp;|&nbsp; Physical Red LED &amp; Buzzer Activated</div>
+      </div>
+    </div>
+
+    <div class="page-num">2</div>
+  </section>
+
+  <!-- PAGE 3: THRESHOLD CONTROL & SERIAL TELEMETRY LOG -->
+  <section class="page">
+    <div class="top-meta">
+      <div><strong>Smart LPG Gas Leakage and Kitchen Safety System</strong></div>
+      <div><strong>Reg. No:</strong> ______________</div>
+    </div>
+
+    <div class="section-heading">THRESHOLD ADJUSTMENT &amp; RECOVERY:</div>
+    <div class="dash-frame">
+      <div class="dash-titlebar">
+        <span>Live Threshold Update (2000 &rarr; 2800)</span>
+        <span>thiruvishnu10.github.io/smart-lpg-gas-safety</span>
+      </div>
+      <div class="dash-body">
+        <div class="dash-app-title">THRESHOLD UPDATED TO 2800</div>
+        <div class="dash-status-box dash-status-safe">SAFE — Below Updated Threshold</div>
+        <div class="dash-metrics">
+          <strong>Gas Reading (ADC):</strong> 2650 &nbsp;|&nbsp; <strong>Threshold:</strong> 2800 &nbsp;|&nbsp; <strong>Status:</strong> SAFE
+        </div>
+        <div class="dash-components">
+          <span class="chip">Red LED: OFF</span>
+          <span class="chip">Green LED: ON</span>
+          <span class="chip">Buzzer: OFF</span>
+        </div>
+        <div class="dash-footer">Command sent to ESP32: THRESHOLD:2800</div>
+      </div>
+    </div>
+
+    <div class="section-heading" style="margin-top: 18px;">SERIAL TELEMETRY &amp; EVENT LOG (COM5 @ 115200 BAUD):</div>
+    <div class="terminal-box">Port: Silicon Labs CP210x USB to UART Bridge (COM5) | Baud: 115200
+
+[HARDWARE MODE]
+{"gasValue":0,"threshold":2000,"status":"SAFE","redLed":false,"greenLed":true,"buzzer":false,"mode":"HARDWARE"}
+
+[SIMULATION MODE — GAS ALERT TEST (Command: SIM:2650)]
+{"gasValue":2650,"threshold":2000,"status":"GAS ALERT","redLed":true,"greenLed":false,"buzzer":true,"mode":"SIMULATION"}
+
+[SIMULATION MODE — SAFE TEST (Command: SIM:1100)]
+{"gasValue":1100,"threshold":2000,"status":"SAFE","redLed":false,"greenLed":true,"buzzer":false,"mode":"SIMULATION"}
+
+[RETURN TO HARDWARE MODE (Command: SIM:OFF)]
+{"gasValue":0,"threshold":2000,"status":"SAFE","redLed":false,"greenLed":true,"buzzer":false,"mode":"HARDWARE"}</div>
+
+    <div class="page-num">3</div>
+  </section>
+
+  <!-- PAGE 4: CIRCUIT CONNECTION & FIRMWARE (ALERT) -->
+  <section class="page">
+    <div class="top-meta">
+      <div><strong>Smart LPG Gas Leakage and Kitchen Safety System</strong></div>
+      <div><strong>Reg. No:</strong> ______________</div>
+    </div>
+
+    <div class="section-heading">CIRCUIT CONNECTION (PROVISIONAL):</div>
+    <div class="circuit-box">
+      <svg viewBox="0 0 700 225" width="100%" height="205" xmlns="http://www.w3.org/2000/svg">
+        <!-- ESP32 Block -->
+        <rect x="275" y="25" width="150" height="175" rx="8" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+        <text x="350" y="50" text-anchor="middle" fill="#f8fafc" font-size="13" font-weight="bold">ESP32 DevKit V1</text>
+        <text x="350" y="68" text-anchor="middle" fill="#93c5fd" font-size="9">(30-Pin, CP2102)</text>
+        <text x="285" y="110" fill="#e2e8f0" font-size="10">GPIO 34 (ADC)</text>
+        <text x="285" y="175" fill="#e2e8f0" font-size="10">GND</text>
+        <text x="415" y="95" text-anchor="end" fill="#fca5a5" font-size="10">GPIO 5</text>
+        <text x="415" y="130" text-anchor="end" fill="#6ee7b7" font-size="10">GPIO 19</text>
+        <text x="415" y="165" text-anchor="end" fill="#fde68a" font-size="10">GPIO 22</text>
+
+        <!-- MQ-2 + Voltage Divider -->
+        <rect x="20" y="35" width="120" height="75" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+        <text x="80" y="58" text-anchor="middle" fill="#1e3a8a" font-size="11" font-weight="bold">MQ-2 Sensor</text>
+        <text x="80" y="75" text-anchor="middle" fill="#1e40af" font-size="9">VCC: 5V | GND: GND</text>
+        <text x="80" y="92" text-anchor="middle" fill="#1e40af" font-size="9">AO (0 - 5V)</text>
+
+        <!-- 22k resistor -->
+        <line x1="140" y1="88" x2="175" y2="88" stroke="#2563eb" stroke-width="2"/>
+        <rect x="175" y="78" width="46" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/>
+        <text x="198" y="92" text-anchor="middle" font-size="9" font-weight="bold">22k&#937;</text>
+        <line x1="221" y1="88" x2="245" y2="88" stroke="#2563eb" stroke-width="2"/>
+        <line x1="245" y1="88" x2="245" y2="106" stroke="#2563eb" stroke-width="2"/>
+        <line x1="245" y1="106" x2="275" y2="106" stroke="#2563eb" stroke-width="2"/>
+        <circle cx="245" cy="106" r="3" fill="#2563eb"/>
+
+        <!-- 10k resistor to GND -->
+        <line x1="245" y1="106" x2="245" y2="124" stroke="#475569" stroke-width="2"/>
+        <rect x="223" y="124" width="44" height="20" rx="3" fill="#fef3c7" stroke="#d97706"/>
+        <text x="245" y="138" text-anchor="middle" font-size="9" font-weight="bold">10k&#937;</text>
+        <line x1="245" y1="144" x2="245" y2="171" stroke="#475569" stroke-width="2"/>
+        <line x1="245" y1="171" x2="275" y2="171" stroke="#475569" stroke-width="2"/>
+        <text x="145" y="165" fill="#475569" font-size="8.5">V_out = 5V &times; 10/(22+10) &approx; 1.56V</text>
+
+        <!-- Outputs -->
+        <line x1="425" y1="91" x2="495" y2="91" stroke="#ef4444" stroke-width="2"/>
+        <rect x="495" y="77" width="175" height="28" rx="5" fill="#fee2e2" stroke="#ef4444"/>
+        <text x="582" y="95" text-anchor="middle" fill="#991b1b" font-size="10" font-weight="bold">Red LED + Resistor &rarr; GND</text>
+
+        <line x1="425" y1="126" x2="495" y2="126" stroke="#10b981" stroke-width="2"/>
+        <rect x="495" y="112" width="175" height="28" rx="5" fill="#d1fae5" stroke="#10b981"/>
+        <text x="582" y="130" text-anchor="middle" fill="#065f46" font-size="10" font-weight="bold">Green LED + Resistor &rarr; GND</text>
+
+        <line x1="425" y1="161" x2="495" y2="161" stroke="#f59e0b" stroke-width="2"/>
+        <rect x="495" y="147" width="175" height="28" rx="5" fill="#fef3c7" stroke="#d97706"/>
+        <text x="582" y="165" text-anchor="middle" fill="#92400e" font-size="10" font-weight="bold">Active Buzzer &rarr; GND</text>
+      </svg>
+    </div>
+
+    <div class="ide-split">
+      <div class="ide-pane">
+        <div class="ide-header">smart_lpg_safety.ino (Arduino IDE)</div>
+constexpr uint8_t MQ2_PIN = 34;
+constexpr uint8_t RED_LED_PIN = 5;
+constexpr uint8_t GREEN_LED_PIN = 19;
+constexpr uint8_t BUZZER_PIN = 22;
+int gasThreshold = 2000;
+
+int gasValue = simulationActive
+  ? simulatedGasValue : analogRead(MQ2_PIN);
+bool isAlert = (gasValue &gt;= gasThreshold);
+applyOutputs(isAlert, red, green, buzzer);
+      </div>
+      <div class="ide-pane">
+        <div class="ide-header">Serial Monitor Output (GAS ALERT)</div>
+{"gasValue":2650,"threshold":2000,"status":"GAS ALERT","redLed":true,"greenLed":false,"buzzer":true,"mode":"SIMULATION"}
+{"gasValue":2650,"threshold":2000,"status":"GAS ALERT","redLed":true,"greenLed":false,"buzzer":true,"mode":"SIMULATION"}
+{"gasValue":2650,"threshold":2000,"status":"GAS ALERT","redLed":true,"greenLed":false,"buzzer":true,"mode":"SIMULATION"}
+      </div>
+    </div>
+
+    <div class="page-num">4</div>
+  </section>
+
+  <!-- PAGE 5: FIRMWARE & SERIAL OUTPUT (SAFE) -->
+  <section class="page">
+    <div class="top-meta">
+      <div><strong>Smart LPG Gas Leakage and Kitchen Safety System</strong></div>
+      <div><strong>Reg. No:</strong> ______________</div>
+    </div>
+
+    <div class="section-heading">FIRMWARE EXECUTION &amp; SAFE STATE VERIFICATION:</div>
+    <div class="ide-split" style="margin-top: 12px;">
+      <div class="ide-pane">
+        <div class="ide-header">smart_lpg_safety.ino (Serial Commands)</div>
+if (cmd.startsWith("THRESHOLD:")) {
+  int val = cmd.substring(10).toInt();
+  if (val &gt;= 100 &amp;&amp; val &lt;= 4095)
+    gasThreshold = val;
+}
+if (cmd.startsWith("SIM:")) {
+  String arg = cmd.substring(4);
+  if (arg.equalsIgnoreCase("OFF"))
+    simulationActive = false;
+  else {
+    simulatedGasValue = arg.toInt();
+    simulationActive = true;
+  }
+}
+      </div>
+      <div class="ide-pane">
+        <div class="ide-header">Serial Monitor Output (SAFE)</div>
+{"gasValue":1100,"threshold":2000,"status":"SAFE","redLed":false,"greenLed":true,"buzzer":false,"mode":"SIMULATION"}
+{"gasValue":1100,"threshold":2000,"status":"SAFE","redLed":false,"greenLed":true,"buzzer":false,"mode":"SIMULATION"}
+{"gasValue":0,"threshold":2000,"status":"SAFE","redLed":false,"greenLed":true,"buzzer":false,"mode":"HARDWARE"}
+      </div>
+    </div>
+
+    <div class="section-heading" style="margin-top: 22px;">TESTING STATUS SUMMARY:</div>
+    <div class="terminal-box" style="background: #f8fafc; color: #1e293b; border-color: #cbd5e1; font-family: 'Segoe UI', sans-serif; font-size: 9.8pt;">
+1. Firmware Compilation &amp; Upload (COM5, DOIT ESP32 DEVKIT V1): PASSED
+2. Live USB Serial JSON Telemetry (115200 baud) &amp; Threshold Control: PASSED
+3. Web Dashboard Simulation Mode &amp; GitHub Pages HTTPS Deployment: PASSED
+4. Physical MQ-2 Gas-Response Test &amp; Calibration: NOT PERFORMED (approved test gas unavailable; 5V power connection appears established)
+    </div>
+
+    <div class="page-num">5</div>
+  </section>
+
+  <!-- PAGE 6: SYSTEM ARCHITECTURE & RESULT -->
+  <section class="page">
+    <div class="top-meta">
+      <div><strong>Smart LPG Gas Leakage and Kitchen Safety System</strong></div>
+      <div><strong>Reg. No:</strong> ______________</div>
+    </div>
+
+    <div class="section-heading">Interaction of Hardware Architecture with Web Dashboard:</div>
+
+    <div class="arch-banner">
+      Smart LPG Gas Leakage &amp; Kitchen Safety — System Interaction &amp; Data Flow
+    </div>
+
+    <div class="arch-flow">
+      <div class="arch-col">
+        <h4>Hardware Layer<br/>(Data Source)</h4>
+        <ul>
+          <li>MQ-2 Sensor (5V) + 22k&Omega;/10k&Omega; Divider</li>
+          <li>ESP32 ADC (GPIO34)</li>
+          <li>Red LED (GPIO5)</li>
+          <li>Green LED (GPIO19)</li>
+          <li>Buzzer (GPIO22)</li>
+        </ul>
+      </div>
+      <div class="arch-arrow">&rarr;</div>
+      <div class="arch-col">
+        <h4>Serial Bridge<br/>(USB Transport)</h4>
+        <ul>
+          <li>USB-UART (CP2102)</li>
+          <li>Port: COM5 @ 115200 baud</li>
+          <li>Newline JSON Stream (500 ms)</li>
+          <li>Web Serial API Permission Prompt</li>
+        </ul>
+      </div>
+      <div class="arch-arrow">&rarr;</div>
+      <div class="arch-col">
+        <h4>Frontend Logic<br/>(JavaScript)</h4>
+        <ul>
+          <li>JSON Line Parser</li>
+          <li>Threshold Control (<code>THRESHOLD:n</code>)</li>
+          <li>Simulation Mode (<code>SIM:n</code> / <code>SIM:OFF</code>)</li>
+          <li>Disconnect &amp; Error Handling</li>
+        </ul>
+      </div>
+      <div class="arch-arrow">&rarr;</div>
+      <div class="arch-col">
+        <h4>Visualization<br/>(GitHub Pages)</h4>
+        <ul>
+          <li>Static HTTPS Hosting</li>
+          <li>SAFE / GAS ALERT Banner</li>
+          <li>Live HTML5 Canvas Line Chart</li>
+          <li>LED &amp; Buzzer Status Cards</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="result-box">
+      <div class="section-heading" style="margin-top: 0;">Result:</div>
+      <p>
+        The Smart LPG Gas Leakage and Kitchen Safety System firmware, USB serial communication (COM5 at 115200 baud), threshold-based LED/buzzer control, and GitHub Pages Web Serial dashboard were successfully implemented and verified in Simulation Mode and hardware serial telemetry. Physical MQ-2 gas-response testing and sensor calibration were not performed because approved test gas was unavailable.
+      </p>
+    </div>
+
+    <div class="page-num">6</div>
+  </section>
+
+  <!-- PAGE 7: POs & PSOs -->
+  <section class="page">
+    <div class="po-header">
+      <span>Thiruvishnu M</span>
+      <span>Reg. No: ______________</span>
+    </div>
+    <div class="po-title">Smart LPG Gas Leakage &amp; Kitchen Safety System</div>
+
+    <div class="po-subtitle">Programme Outcomes (POs)</div>
+    <table class="po-table">
+      <thead>
+        <tr>
+          <th style="width: 48px;">PO</th>
+          <th style="width: 190px;">Programme Outcome</th>
+          <th style="width: 48px; text-align: center;">Grade</th>
+          <th>Project Justification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>PO1</td><td>Engineering Knowledge</td><td class="grade-col">3</td><td>Applies embedded systems, electronics (voltage divider), and OOPS/JavaScript concepts.</td></tr>
+        <tr><td>PO2</td><td>Problem Analysis</td><td class="grade-col">3</td><td>Analyses gas-leakage risks, ADC scaling limits (5V to 1.56V), and threshold detection logic.</td></tr>
+        <tr><td>PO3</td><td>Design/Development of Solutions</td><td class="grade-col">3</td><td>Develops an integrated ESP32 firmware and Web Serial dashboard alert solution.</td></tr>
+        <tr><td>PO4</td><td>Conduct Investigations</td><td class="grade-col">2</td><td>Tests serial JSON telemetry, threshold updates, and Simulation Mode responses.</td></tr>
+        <tr><td>PO5</td><td>Engineering Tool Usage</td><td class="grade-col">3</td><td>Uses ESP32, Arduino IDE/CLI, HTML5/CSS/JavaScript, Web Serial API, Git, and GitHub Pages.</td></tr>
+        <tr><td>PO6</td><td>The Engineer and the World</td><td class="grade-col">3</td><td>Addresses domestic kitchen safety and early gas-leakage awareness.</td></tr>
+        <tr><td>PO7</td><td>Ethics</td><td class="grade-col">2</td><td>Honest reporting of tested vs. untested states and safe simulation without hazardous gas.</td></tr>
+        <tr><td>PO8</td><td>Individual and Collaborative Teamwork</td><td class="grade-col">2</td><td>Coordinates hardware prototyping, firmware development, and frontend deployment.</td></tr>
+        <tr><td>PO9</td><td>Communication</td><td class="grade-col">2</td><td>Communicates the solution through documentation, architecture diagrams, and live demo.</td></tr>
+        <tr><td>PO10</td><td>Project Management and Finance</td><td class="grade-col">2</td><td>Involves planning, low-cost component selection, and milestone-based integration.</td></tr>
+        <tr><td>PO11</td><td>Life-Long Learning</td><td class="grade-col">3</td><td>Applies modern browser hardware APIs (Web Serial) and static cloud hosting (GitHub Pages).</td></tr>
+      </tbody>
+    </table>
+
+    <div class="po-subtitle">Programme Specific Outcomes (PSOs)</div>
+    <table class="po-table">
+      <thead>
+        <tr>
+          <th style="width: 48px;">PSO</th>
+          <th style="width: 190px;">Programme Specific Outcome</th>
+          <th style="width: 48px; text-align: center;">Grade</th>
+          <th>Project Justification</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>PSO1</td><td>Computing solutions using foundational CSE concepts.</td><td class="grade-col">3</td><td>Uses structured JSON telemetry, threshold comparison, and real-time state rendering.</td></tr>
+        <tr><td>PSO2</td><td>Software engineering principles for quality software development.</td><td class="grade-col">3</td><td>Separates firmware, presentation, and documentation cleanly with version control on GitHub.</td></tr>
+        <tr><td>PSO3</td><td>Adapting to emerging ICT for innovative solutions.</td><td class="grade-col">3</td><td>Integrates ESP32 hardware with browser-native Web Serial API hosted on GitHub Pages.</td></tr>
+      </tbody>
+    </table>
+
+    <p class="scale-note">Grading scale: 1 – Low contribution | 2 – Moderate contribution | 3 – High contribution.</p>
+    <div class="page-num">7</div>
+  </section>
+
+</body>
+</html>
